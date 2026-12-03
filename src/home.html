@@ -38,7 +38,7 @@
     <div class="workspace wrap">
       <section class="control" id="converter" aria-labelledby="page-title">
         <h1 id="page-title">YouTube 字幕<span>转成中文文章</span></h1>
-        <p class="intro">把访谈、播客和演讲整理成中文长文。用 Gemini 边生成边阅读，也可以按章节查看 5W1H。</p>
+        <p class="intro">回声用 Gemini 把有字幕的 YouTube 视频整理成分章节的中文文章。粘贴视频链接即可开始，可指定目标读者、文风或重点话题。</p>
         <form id="composer" class="app-frame">
           <div class="field">
             <label for="video">YouTube 视频链接</label>
@@ -74,35 +74,42 @@
           <p id="reader-label">文章阅读区</p>
           <span id="status" role="status">示例文章</span>
         </div>
-        <img id="reader-cover" class="cover" src="/transcript-desk.jpg" alt="暗红桌面上的录音机与访谈稿" width="1140" height="760" fetchpriority="high">
         <div class="reader-content">
-          <a id="source-link" class="source" href="https://www.youtube.com/watch?v=%%VIDEO%%" target="_blank" rel="noopener noreferrer">a16z · 原视频</a>
+          <div class="reader-sources" aria-label="文章来源">
+            <a id="source-link" class="source" href="https://www.youtube.com/watch?v=%%VIDEO%%" target="_blank" rel="noopener noreferrer">a16z 原视频</a>
+            <a id="sample-source" class="source" href="https://a16z.com/podcast/marc-andreessens-2026-outlook-ai-timelines-us-vs-china-and-the-price-of-ai/" target="_blank" rel="noopener noreferrer">a16z 节目说明</a>
+          </div>
           <article id="article">%%ARTICLE%%</article>
         </div>
         <noscript><p class="noscript">示例文章可直接阅读。启用 JavaScript 后即可使用生成和章节总结。</p></noscript>
       </section>
     </div>
     <section id="questions" class="guide wrap" aria-labelledby="questions-title">
-      <div>
-        <h2 id="questions-title">字幕转文章常见问题</h2>
-      </div>
-      <div class="question-list">
-        <details>
-          <summary>哪些 YouTube 视频可以转成文章？</summary>
-          <p>可输入有人工字幕或自动字幕的公开 YouTube 视频。在线字幕读取失败时，可以复制视频的文字记录，或把 SRT、VTT 字幕粘贴到「手动提供字幕」。</p>
-        </details>
-        <details>
-          <summary>怎么指定文章的风格和范围？</summary>
-          <p>在「生成要求」里写清想要的文章类型、目标读者和需要保留的话题。例如「用问答体写给高中生，只讨论 AI 的定价方式」。</p>
-        </details>
-        <details>
-          <summary>章节旁的 5W1H 有什么用？</summary>
-          <p>点开后会看到当前章节涉及的人物、议题、时间、场景、原因和方式。生成文章的总结会同时参考全篇字幕和当前章节。</p>
-        </details>
-        <details>
-          <summary>体验需要 Gemini API 密钥吗？</summary>
-          <p>阅读示例和查看示例的 5W1H 可以直接使用。生成新文章时，在「字幕与 Gemini API 密钥」中填入自己的 Google AI Studio 密钥。</p>
-        </details>
+      <h2 id="questions-title">怎么把 YouTube 字幕转成中文文章？</h2>
+      <div class="guide-copy">
+        <ol class="conversion-steps">
+          <li>复制有字幕的公开 YouTube 视频链接，粘贴到转换器。</li>
+          <li>在「字幕与 Gemini API 密钥」中填入自己的 Google AI Studio 密钥。想限定主题或文风，可填写「生成要求」。</li>
+          <li>点击「生成中文文章」，在阅读区看正文实时生成。完成后，点击章节旁的 5W1H 查看总结。</li>
+        </ol>
+        <div class="question-list">
+          <section aria-labelledby="captions-question">
+            <h3 id="captions-question">YouTube 字幕读取失败怎么办？</h3>
+            <p>打开视频的「显示文字记录」，复制字幕到「手动提供字幕」后重新生成。已有的 SRT 或 VTT 字幕也可以直接粘贴。回声支持人工字幕和自动字幕。</p>
+          </section>
+          <section aria-labelledby="requirements-question">
+            <h3 id="requirements-question">怎么控制文章的风格和范围？</h3>
+            <p>在「生成要求」里指定形式、读者和需要保留的话题。例如「用问答体写给高中生，只讨论 AI 的定价方式」。</p>
+          </section>
+          <section aria-labelledby="summary-question">
+            <h3 id="summary-question">章节 5W1H 总结包含什么？</h3>
+            <p>5W1H 概括当前章节的人物、事件、时间、地点或场景、原因和方式。新生成文章的 5W1H 会结合当前章节及全篇字幕。</p>
+          </section>
+          <section aria-labelledby="demo-question">
+            <h3 id="demo-question">可以体验示例而不填 Gemini API 密钥吗？</h3>
+            <p>可以。<a href="#reader">阅读示例文章</a>和点击示例 5W1H 都无需密钥。使用 Gemini 生成新文章时需要填写密钥。</p>
+          </section>
+        </div>
       </div>
     </section>
   </main>

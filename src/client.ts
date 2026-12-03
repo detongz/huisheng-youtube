@@ -16,7 +16,7 @@ const status = get('status')
 const errorBox = get('form-error')
 const article = get('article')
 const sourceLink = get<HTMLAnchorElement>('source-link')
-const readerCover = get<HTMLImageElement>('reader-cover')
+const sampleSource = get<HTMLAnchorElement>('sample-source')
 const demoContent = article.cloneNode(true) as HTMLElement
 
 const sampleUrl = `https://www.youtube.com/watch?v=${SAMPLE_VIDEO}`
@@ -161,8 +161,8 @@ demo.addEventListener('click', () => {
   generationId = ''
   flashError('')
   status.textContent = '示例文章'
-  source(SAMPLE_VIDEO, 'a16z · 原视频')
-  readerCover.hidden = false
+  source(SAMPLE_VIDEO, 'a16z 原视频')
+  sampleSource.hidden = false
   article.replaceChildren(...Array.from(demoContent.childNodes, child => child.cloneNode(true)))
   bindDemo()
 })
@@ -180,7 +180,7 @@ form.addEventListener('submit', async event => {
   }
 
   showingDemo = false
-  readerCover.hidden = true
+  sampleSource.hidden = true
   generationId = ''
   keyUsed = apiKey
   markdown = ''
