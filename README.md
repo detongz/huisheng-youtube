@@ -2,7 +2,7 @@
 
 把有字幕的 YouTube 视频整理成简体中文文章，边生成边阅读。每个章节都可以单独查看结构化 5W1H。
 
-**公开预览** [回声 · Cloudflare Workers 临时部署](https://huisheng-youtube.abrupt-peacock.workers.dev)
+**公开预览** [回声 · Cloudflare Workers](https://huisheng-youtube.detongchang.workers.dev)
 
 **示例视频** [a16z · Marc Andreessen’s 2026 Outlook](https://www.youtube.com/watch?v=xRh2sVcNXQ8) · [a16z 播客页面](https://a16z.com/podcast/marc-andreessens-2026-outlook-ai-timelines-us-vs-china-and-the-price-of-ai/)
 
