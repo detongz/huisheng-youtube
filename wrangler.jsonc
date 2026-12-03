@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "huisheng-youtube",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": { "GEMINI_MODEL": "gemini-3.1-flash-lite" },
+  "durable_objects": {
+    "bindings": [{ "name": "GENERATIONS", "class_name": "GenerationStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GenerationStore"] }]
+}

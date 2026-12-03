@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把有字幕的 YouTube 视频整理成可阅读的中文文章。">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>回声 · YouTube 视频笔记</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/" aria-label="回声首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>回声</a>
+    <span class="mast-label">YouTube 视频笔记</span>
+  </header>
+  <main class="workspace">
+    <aside class="control">
+      <p class="overline">视频 → 文章</p>
+      <h1>把一场谈话<br>读成一篇文章<span>。</span></h1>
+      <p class="intro">用 Gemini 整理 YouTube 字幕，边生成边阅读。还可以逐章查看 5W1H。</p>
+      <form id="composer">
+        <label for="video">视频链接</label>
+        <input id="video" type="url" placeholder="https://www.youtube.com/watch?v=…" required maxlength="2048" autocomplete="off">
+        <label for="requirements">生成要求 <span class="optional">选填</span></label>
+        <textarea id="requirements" rows="3" maxlength="1500" placeholder="例如：写给刚入行的产品经理，多解释术语，重点讲商业模式。"></textarea>
+        <details id="advanced">
+          <summary>字幕与 API 设置</summary>
+          <div class="settings">
+            <label for="captions">手动提供字幕 <span class="optional">选填</span></label>
+            <textarea id="captions" rows="4" maxlength="100000" placeholder="在线字幕暂时无法读取时，可粘贴文字记录或 SRT / VTT 字幕。"></textarea>
+            <div id="key-settings">
+              <label for="key">Gemini API 密钥</label>
+              <input id="key" type="password" maxlength="200" autocomplete="off" spellcheck="false" placeholder="在 Google AI Studio 获取密钥">
+              <p class="help">密钥仅用于当前页面发起的 Gemini 请求。<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">获取密钥</a></p>
+            </div>
+          </div>
+        </details>
+        <div class="actions">
+          <button type="submit" id="generate">生成中文文章</button>
+          <button type="button" class="quiet" id="demo">使用示例视频</button>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </form>
+    </aside>
+    <section class="reader" aria-labelledby="reader-label">
+      <div class="reader-bar">
+        <h2 id="reader-label">阅读区</h2>
+        <span id="status" role="status">示例文章</span>
+      </div>
+      <div class="reader-content">
+        <a id="source-link" class="source" target="_blank" rel="noopener noreferrer" hidden></a>
+        <article id="article"></article>
+      </div>
+      <noscript>请启用 JavaScript 以使用回声。</noscript>
+    </section>
+  </main>
+</body>
+</html>

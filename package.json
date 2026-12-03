@@ -1,0 +1,26 @@
+{
+  "name": "huisheng-youtube",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && wrangler dev",
+    "build": "esbuild src/client.ts --bundle --format=esm --outfile=public/app.js",
+    "check": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.1",
+    "marked": "^18.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.170.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
