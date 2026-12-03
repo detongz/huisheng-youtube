@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "npm run build && wrangler dev",
-    "build": "esbuild src/client.ts --bundle --format=esm --outfile=public/app.js",
+    "build": "node --experimental-strip-types scripts/render-home.ts && esbuild src/client.ts --bundle --format=esm --minify --outfile=public/app.js",
     "check": "tsc --noEmit && tsc --noEmit -p tsconfig.client.json",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "deploy": "npm run build && wrangler deploy"

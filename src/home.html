@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube 视频转中文文章 · 回声字幕转换器</title>
+  <meta name="description" content="粘贴有字幕的 YouTube 视频链接，用 Gemini 将访谈、播客和演讲整理成中文文章。支持实时生成、自定义写作要求、手动粘贴字幕和章节 5W1H 总结。">
+  <link rel="canonical" href="%%ORIGIN%%/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="回声">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="YouTube 视频转中文文章 · 回声">
+  <meta property="og:description" content="把 YouTube 字幕整理成中文文章，边生成边读。支持自定义写作要求和章节 5W1H 总结。">
+  <meta property="og:url" content="%%ORIGIN%%/">
+  <meta property="og:image" content="%%ORIGIN%%/transcript-desk.jpg">
+  <meta property="og:image:width" content="1140">
+  <meta property="og:image:height" content="760">
+  <meta property="og:image:alt" content="暗红桌面上的录音机与访谈稿">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f3ed">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#converter">跳到转换器</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="brand" href="/" aria-label="回声首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>回声</a>
+      <nav aria-label="页面导航">
+        <a href="#converter">转换器</a>
+        <a href="#reader">示例文章</a>
+        <a href="#questions">使用帮助</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="workspace wrap">
+      <section class="control" id="converter" aria-labelledby="page-title">
+        <h1 id="page-title">YouTube 字幕<span>转成中文文章</span></h1>
+        <p class="intro">把访谈、播客和演讲整理成中文长文。用 Gemini 边生成边阅读，也可以按章节查看 5W1H。</p>
+        <form id="composer" class="app-frame">
+          <div class="field">
+            <label for="video">YouTube 视频链接</label>
+            <input id="video" type="url" placeholder="https://www.youtube.com/watch?v=…" required maxlength="2048" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="requirements">生成要求 <span class="optional">选填</span></label>
+            <textarea id="requirements" rows="3" maxlength="1500" placeholder="例如：写给刚入行的产品经理，重点讲商业模式。"></textarea>
+          </div>
+          <details id="advanced">
+            <summary>字幕与 Gemini API 密钥</summary>
+            <div class="settings">
+              <div class="field">
+                <label for="captions">手动提供字幕 <span class="optional">选填</span></label>
+                <textarea id="captions" rows="4" maxlength="100000" placeholder="粘贴 YouTube 文字记录、SRT 或 VTT 字幕"></textarea>
+              </div>
+              <div id="key-settings" class="field">
+                <label for="key">Gemini API 密钥</label>
+                <input id="key" type="password" maxlength="200" autocomplete="off" spellcheck="false" placeholder="输入 Google AI Studio 密钥">
+                <p class="help">密钥仅用于当前页面发起的 Gemini 请求。<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">获取密钥</a></p>
+              </div>
+            </div>
+          </details>
+          <div class="actions">
+            <button type="submit" id="generate">生成中文文章</button>
+            <button type="button" class="quiet" id="demo">使用示例视频</button>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+      <section id="reader" class="reader" aria-labelledby="reader-label">
+        <div class="reader-bar">
+          <p id="reader-label">文章阅读区</p>
+          <span id="status" role="status">示例文章</span>
+        </div>
+        <img id="reader-cover" class="cover" src="/transcript-desk.jpg" alt="暗红桌面上的录音机与访谈稿" width="1140" height="760" fetchpriority="high">
+        <div class="reader-content">
+          <a id="source-link" class="source" href="https://www.youtube.com/watch?v=%%VIDEO%%" target="_blank" rel="noopener noreferrer">a16z · 原视频</a>
+          <article id="article">%%ARTICLE%%</article>
+        </div>
+        <noscript><p class="noscript">示例文章可直接阅读。启用 JavaScript 后即可使用生成和章节总结。</p></noscript>
+      </section>
+    </div>
+    <section id="questions" class="guide wrap" aria-labelledby="questions-title">
+      <div>
+        <h2 id="questions-title">字幕转文章常见问题</h2>
+      </div>
+      <div class="question-list">
+        <details>
+          <summary>哪些 YouTube 视频可以转成文章？</summary>
+          <p>可输入有人工字幕或自动字幕的公开 YouTube 视频。在线字幕读取失败时，可以复制视频的文字记录，或把 SRT、VTT 字幕粘贴到「手动提供字幕」。</p>
+        </details>
+        <details>
+          <summary>怎么指定文章的风格和范围？</summary>
+          <p>在「生成要求」里写清想要的文章类型、目标读者和需要保留的话题。例如「用问答体写给高中生，只讨论 AI 的定价方式」。</p>
+        </details>
+        <details>
+          <summary>章节旁的 5W1H 有什么用？</summary>
+          <p>点开后会看到当前章节涉及的人物、议题、时间、场景、原因和方式。生成文章的总结会同时参考全篇字幕和当前章节。</p>
+        </details>
+        <details>
+          <summary>体验需要 Gemini API 密钥吗？</summary>
+          <p>阅读示例和查看示例的 5W1H 可以直接使用。生成新文章时，在「字幕与 Gemini API 密钥」中填入自己的 Google AI Studio 密钥。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="/">回声</a>
+      <a href="https://github.com/detongz/huisheng-youtube" rel="external">GitHub 源码</a>
+    </div>
+  </footer>
+</body>
+</html>

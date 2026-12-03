@@ -35,7 +35,7 @@ npm run deploy
 npx wrangler secret put GEMINI_API_KEY  # 可选
 ```
 
-Wrangler 负责发布 Worker、静态文件与 Durable Object 迁移，并输出 workers.dev 地址。构建产物 public/app.js 由 esbuild 生成。
+Wrangler 负责发布 Worker、静态文件与 Durable Object 迁移，并输出 workers.dev 地址。构建时将示例文章预渲染到首页，并生成 robots.txt 与 sitemap.xml，再由 esbuild 打包浏览器代码。部署到自己的域名时可通过 PUBLIC_ORIGIN 指定 canonical、分享链接和 sitemap 的站点来源。
 
 ## 工程取舍
 

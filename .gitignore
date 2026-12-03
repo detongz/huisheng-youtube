@@ -3,4 +3,7 @@ node_modules/
 .dev.vars*
 .env*
 public/app.js
+public/index.html
+public/robots.txt
+public/sitemap.xml
 .DS_Store

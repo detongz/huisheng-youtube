@@ -1,6 +1,5 @@
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
-import { DEMO_ARTICLE } from './demo.ts'
 import { readLines } from './http.ts'
 import { parseArticle, QUESTIONS, SAMPLE_VIDEO, youtubeId, type ArticleEvent, type Summary } from './shared.ts'
 
@@ -17,9 +16,11 @@ const status = get('status')
 const errorBox = get('form-error')
 const article = get('article')
 const sourceLink = get<HTMLAnchorElement>('source-link')
+const readerCover = get<HTMLImageElement>('reader-cover')
+const demoContent = article.cloneNode(true) as HTMLElement
 
 const sampleUrl = `https://www.youtube.com/watch?v=${SAMPLE_VIDEO}`
-let markdown = DEMO_ARTICLE
+let markdown = ''
 let showingDemo = true
 let generationId = ''
 let demoId: Promise<string> | undefined
@@ -77,8 +78,9 @@ async function toggleSummary(button: HTMLButtonElement, panel: HTMLElement, sect
   panel.replaceChildren(make('p', 'pending', '正在获取章节总结…'))
   button.disabled = true
   try {
-    const id = showingDemo ? await demoGeneration() : generationId
-    const response = await post(`/api/articles/${id}/sections/${sectionId}/summary`, showingDemo ? '' : keyUsed || key.value.trim())
+    const useDemo = showingDemo
+    const id = useDemo ? await demoGeneration() : generationId
+    const response = await post(`/api/articles/${id}/sections/${sectionId}/summary`, useDemo ? '' : keyUsed || key.value.trim())
     const summary = await response.json() as Summary
     const grid = make('dl')
     for (const question of QUESTIONS) {
@@ -93,20 +95,33 @@ async function toggleSummary(button: HTMLButtonElement, panel: HTMLElement, sect
   }
 }
 
+function bindSummary(button: HTMLButtonElement, panel: HTMLElement, sectionId: string) {
+  button.hidden = false
+  button.addEventListener('click', () => void toggleSummary(button, panel, sectionId))
+}
+
+function bindDemo() {
+  for (const button of article.querySelectorAll<HTMLButtonElement>('[data-section]')) {
+    const sectionId = button.dataset.section
+    if (sectionId) bindSummary(button, get(sectionId), sectionId)
+  }
+}
+
 function render() {
   const parsed = parseArticle(markdown)
   const intro = make('div', 'article-intro')
   intro.innerHTML = html(parsed.introduction)
+    .replace('<h1>', '<h2 class="article-title">').replace('</h1>', '</h2>')
   if (!markdown) intro.append(make('p', 'pending', '文章内容会在这里逐段显示。'))
   const children: HTMLElement[] = [intro]
   for (const section of parsed.sections) {
     const chapter = make('section', 'chapter')
-    const title = make('h2')
+    const title = make('h3')
     title.innerHTML = html(section.title).replace(/^<p>|<\/p>\s*$/g, '')
     const header = make('div', 'chapter-header')
     header.append(title)
     chapter.append(header)
-    if (generationId || showingDemo) {
+    if (generationId) {
       const button = make('button', 'summary-button', '5W1H')
       button.type = 'button'
       button.setAttribute('aria-label', `${title.textContent}的 5W1H 总结`)
@@ -116,7 +131,7 @@ function render() {
       panel.id = section.id
       panel.hidden = true
       panel.setAttribute('aria-live', 'polite')
-      button.addEventListener('click', () => void toggleSummary(button, panel, section.id))
+      bindSummary(button, panel, section.id)
       header.append(button)
       chapter.append(panel)
     }
@@ -142,13 +157,14 @@ function flashError(message: string) {
 demo.addEventListener('click', () => {
   video.value = sampleUrl
   captions.value = ''
-  markdown = DEMO_ARTICLE
   showingDemo = true
   generationId = ''
   flashError('')
   status.textContent = '示例文章'
   source(SAMPLE_VIDEO, 'a16z · 原视频')
-  render()
+  readerCover.hidden = false
+  article.replaceChildren(...Array.from(demoContent.childNodes, child => child.cloneNode(true)))
+  bindDemo()
 })
 
 form.addEventListener('submit', async event => {
@@ -164,6 +180,7 @@ form.addEventListener('submit', async event => {
   }
 
   showingDemo = false
+  readerCover.hidden = true
   generationId = ''
   keyUsed = apiKey
   markdown = ''
@@ -211,5 +228,4 @@ form.addEventListener('submit', async event => {
   }
 })
 
-source(SAMPLE_VIDEO, 'a16z · 原视频')
-render()
+bindDemo()
