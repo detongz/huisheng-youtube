@@ -83,7 +83,7 @@ button { border: 0; border-radius: 9px; padding: 12px 16px; font-weight: 670; }
 .reader-content { padding: 32px clamp(20px, 4vw, 58px) 42px; }
 .source { display: inline-block; color: var(--muted); text-underline-offset: 4px; font-size: 14px; margin-bottom: 6px; }
 article { overflow-wrap: anywhere; font-size: 16px; line-height: 1.85; }
-article h1, article h2 { line-height: 1.35; }
+article h1, article h2 { line-height: 1.35; text-wrap: balance; }
 article h1 { margin: 9px 0 19px; font-size: clamp(28px, 3.15vw, 45px); letter-spacing: -.04em; font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif; font-weight: 750; }
 article p { margin: 0 0 15px; }
 article p:last-child { margin-bottom: 0; }
