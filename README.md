@@ -6,7 +6,7 @@
 
 **示例视频** [a16z · Marc Andreessen’s 2026 Outlook](https://www.youtube.com/watch?v=xRh2sVcNXQ8) · [a16z 播客页面](https://a16z.com/podcast/marc-andreessens-2026-outlook-ai-timelines-us-vs-china-and-the-price-of-ai/)
 
-打开页面即可阅读「对话安德森：AI 革命的万亿美金之问」，并点击章节旁的 5W1H。点击「使用示例视频」可填入题目链接。要真实生成，在「字幕与 API 设置」输入 Google AI Studio 密钥，按需填写生成要求，再点击「生成中文文章」。默认模型是提供免费层的 Gemini 3.1 Flash-Lite。 [获取密钥](https://aistudio.google.com/apikey) · [模型与定价](https://ai.google.dev/gemini-api/docs/pricing)
+打开页面即可阅读「对话安德森：AI革命的万亿美金之问」，并点击「智能经济：收入爆发与成本塌陷」旁的 5W1H 查看题面给定的六项。点击「使用示例视频」可填入题目链接。要真实生成，在「字幕与 Gemini API 密钥」输入 Google AI Studio 密钥，按需填写生成要求，再点击「生成中文文章」。默认模型是提供免费层的 Gemini 3.1 Flash-Lite。 [获取密钥](https://aistudio.google.com/apikey) · [模型与定价](https://ai.google.dev/gemini-api/docs/pricing)
 
 ## 从字幕到文章
 
