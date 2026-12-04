@@ -16,6 +16,7 @@ const status = get('status')
 const errorBox = get('form-error')
 const readerError = get('reader-error')
 const readerErrorMessage = get('reader-error-message')
+const readerRetry = get<HTMLAnchorElement>('reader-retry')
 const readerLabel = get('reader-label')
 const article = get('article')
 const sourceLink = get<HTMLAnchorElement>('source-link')
@@ -157,6 +158,13 @@ function flashError(message: string) {
   errorBox.textContent = message
 }
 
+readerRetry.addEventListener('click', event => {
+  if (readerRetry.hash !== '#captions') return
+  event.preventDefault()
+  advanced.open = true
+  captions.focus()
+})
+
 demo.addEventListener('click', () => {
   video.value = sampleUrl
   captions.value = ''
@@ -196,6 +204,7 @@ form.addEventListener('submit', async event => {
   render()
   readerLabel.focus({ preventScroll: true })
   readerLabel.scrollIntoView({ block: 'center' })
+  let captionUnavailable = false
   try {
     const response = await post('/api/articles', apiKey, {
       url: video.value, requirements: requirements.value, captions: captions.value,
@@ -206,7 +215,7 @@ form.addEventListener('submit', async event => {
       const update = JSON.parse(line) as ArticleEvent
       if (update.type === 'status') status.textContent = update.message
       if (update.type === 'source') {
-        const labels = { youtube: 'YouTube 在线字幕', paste: '手动提供的字幕', sample: '内置访谈节选纪要' }
+        const labels = { youtube: 'YouTube 在线字幕', paste: '手动提供的字幕', sample: '内置访谈节选纪要', video: 'Gemini 从视频提取的对话纪要' }
         source(id, `${labels[update.source]} · 原视频`)
       }
       if (update.type === 'delta') {
@@ -215,13 +224,17 @@ form.addEventListener('submit', async event => {
         if (!frame) frame = requestAnimationFrame(() => { frame = 0; render() })
       }
       if (update.type === 'done') generationId = update.generationId
-      if (update.type === 'error') throw new Error(update.message)
+      if (update.type === 'error') {
+        captionUnavailable = update.code === 'captions-unavailable'
+        throw new Error(update.message)
+      }
     }
     if (!generationId) throw new Error('连接提前结束，请重新生成。')
     status.textContent = '生成完成'
   } catch (error) {
     status.textContent = '生成中断'
-    if (error instanceof Error && error.message.includes('手动提供字幕')) advanced.open = true
+    readerRetry.href = captionUnavailable ? '#captions' : '#converter'
+    readerRetry.textContent = captionUnavailable ? '粘贴字幕重试' : '返回转换器'
     readerError.hidden = false
     readerErrorMessage.textContent = error instanceof Error ? error.message : '生成失败，请重试。'
   } finally {

@@ -1,6 +1,6 @@
-import { CAPTION_LIMIT, loadCaptions } from './captions.ts'
+import { CAPTION_LIMIT, CaptionUnavailableError, loadCaptions } from './captions.ts'
 import { DEMO_ARTICLE, DEMO_NOTES, DEMO_TITLE } from './demo.ts'
-import { readGeminiKey, streamArticle } from './gemini.ts'
+import { getVideoNotes, readGeminiKey, streamArticle } from './gemini.ts'
 import { AppError, json, parseInput } from './http.ts'
 import { parseArticle, youtubeId, type ArticleEvent } from './shared.ts'
 import type { Env } from './store.ts'
@@ -29,7 +29,11 @@ async function articleResponse(request: Request, env: Env) {
   async function* events(): AsyncGenerator<ArticleEvent> {
     try {
       yield { type: 'status', message: '正在读取视频字幕…' }
-      const captions = await loadCaptions(id!, pasted)
+      let captions = await loadCaptions(id!, pasted)
+      if (!captions) {
+        yield { type: 'status', message: '未取到字幕，正在尝试从公开视频提取对话…' }
+        captions = await getVideoNotes(key!, env.GEMINI_MODEL, id!, signal)
+      }
       if (captions.text.length > CAPTION_LIMIT) throw new AppError(422, '字幕超过 10 万字符，请选取相关片段后手动提供。')
       if (captions.text.length < 20) throw new AppError(422, '字幕内容太短，请提供至少 20 字。')
       yield { type: 'source', source: captions.source }
@@ -48,6 +52,7 @@ async function articleResponse(request: Request, env: Env) {
     } catch (error) {
       yield {
         type: 'error',
+        code: error instanceof CaptionUnavailableError ? 'captions-unavailable' : undefined,
         message: error instanceof AppError ? error.message : '文章生成中断，请稍后重试。',
       }
     }

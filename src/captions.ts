@@ -10,6 +10,12 @@ export interface Captions {
 
 export const CAPTION_LIMIT = 100_000
 
+export class CaptionUnavailableError extends AppError {
+  constructor() {
+    super(422, '未能读取这条视频的字幕或音轨。请用可公开访问的视频，或粘贴 YouTube 文字记录、SRT / VTT 字幕后重试。')
+  }
+}
+
 interface Track { baseUrl: string; languageCode: string; kind?: string }
 interface Player {
   videoDetails?: { title?: string }
@@ -85,7 +91,7 @@ async function onlineCaptions(id: string): Promise<Captions> {
   throw new Error('No usable captions')
 }
 
-export async function loadCaptions(id: string, pasted: string): Promise<Captions> {
+export async function loadCaptions(id: string, pasted: string): Promise<Captions | null> {
   if (pasted) {
     return {
       text: pasted.replace(/^\s*WEBVTT[^\r\n]*|^\s*\d+\s*$|^.*-->.*$/gm, '').trim(),
@@ -97,6 +103,6 @@ export async function loadCaptions(id: string, pasted: string): Promise<Captions
     return await onlineCaptions(id)
   } catch {
     if (id === SAMPLE_VIDEO) return { text: DEMO_NOTES, title: DEMO_TITLE, source: 'sample' }
-    throw new AppError(422, 'YouTube 字幕暂时无法读取。可以复制视频的文字记录，粘贴到「手动提供字幕」后重试。')
+    return null
   }
 }

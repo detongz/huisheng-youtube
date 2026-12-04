@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { captionText, extractPlayer } from '../src/captions.ts'
-import { readGeminiKey, streamArticle, summarize, validateSummary } from '../src/gemini.ts'
+import { getVideoNotes, readGeminiKey, streamArticle, summarize, validateSummary } from '../src/gemini.ts'
 import { parseArticle, QUESTIONS, youtubeId } from '../src/shared.ts'
 
 test('accepts AI Studio authorization and legacy key formats', () => {
@@ -60,7 +60,7 @@ test('yields the first Gemini delta before stream completion and forwards writin
     assert.match(url, /:streamGenerateContent\?alt=sse$/)
     assert.equal(new Headers(options.headers).get('x-goog-api-key'), apiKey)
     assert.deepEqual(JSON.parse(JSON.parse(options.body as string).contents[0].parts[0].text), {
-      videoTitle: '视频', captions: '视频资料', requirements: '面向学生',
+      videoTitle: '视频', source: 'paste', captions: '视频资料', requirements: '面向学生',
     })
     return new Response(body)
   })
@@ -75,6 +75,22 @@ test('yields the first Gemini delta before stream completion and forwards writin
   controller.close()
   assert.deepEqual(await result.next(), { value: '世界', done: false })
   assert.equal((await result.next()).done, true)
+})
+
+test('passes a public YouTube video as Gemini media and reports a denied video', async t => {
+  const notes = '图书馆延长了周末开放时间，并在官网收集对新增服务的预约数据。'
+  const fetch = t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+    assert.match(url, /:generateContent$/)
+    const { contents } = JSON.parse(options.body as string)
+    assert.equal(contents[0].parts[0].fileData.fileUri, 'https://www.youtube.com/watch?v=JIB8CJ1xB4I')
+    return Response.json({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: notes }] } }] })
+  })
+  const signal = new AbortController().signal
+  assert.deepEqual(await getVideoNotes(apiKey, model, 'JIB8CJ1xB4I', signal), {
+    text: notes, title: 'YouTube 视频', source: 'video',
+  })
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 403 }))
+  await assert.rejects(getVideoNotes(apiKey, model, 'JIB8CJ1xB4I', signal), /未能读取这条视频/)
 })
 
 test('fails the stream when Gemini closes before reporting completion', async t => {

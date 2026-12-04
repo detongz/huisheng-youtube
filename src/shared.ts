@@ -6,7 +6,7 @@ export interface Section {
 
 export const QUESTIONS = ['who', 'what', 'when', 'where', 'why', 'how'] as const
 export type Summary = Record<typeof QUESTIONS[number], string>
-export type CaptionSource = 'youtube' | 'paste' | 'sample'
+export type CaptionSource = 'youtube' | 'paste' | 'sample' | 'video'
 export const SAMPLE_VIDEO = 'xRh2sVcNXQ8'
 
 export type ArticleEvent =
@@ -14,7 +14,7 @@ export type ArticleEvent =
   | { type: 'source'; source: CaptionSource }
   | { type: 'delta'; text: string }
   | { type: 'done'; generationId: string }
-  | { type: 'error'; message: string }
+  | { type: 'error'; message: string; code?: 'captions-unavailable' }
 
 export function parseArticle(markdown: string) {
   const headings = [...markdown.matchAll(/^##[ \t]+([^\r\n]+)$/gm)]
