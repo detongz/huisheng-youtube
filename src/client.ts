@@ -14,6 +14,9 @@ const generate = get<HTMLButtonElement>('generate')
 const demo = get<HTMLButtonElement>('demo')
 const status = get('status')
 const errorBox = get('form-error')
+const readerError = get('reader-error')
+const readerErrorMessage = get('reader-error-message')
+const readerLabel = get('reader-label')
 const article = get('article')
 const sourceLink = get<HTMLAnchorElement>('source-link')
 const sampleSource = get<HTMLAnchorElement>('sample-source')
@@ -160,6 +163,7 @@ demo.addEventListener('click', () => {
   showingDemo = true
   generationId = ''
   flashError('')
+  readerError.hidden = true
   status.textContent = '示例文章'
   source(SAMPLE_VIDEO, 'a16z 原视频')
   sampleSource.hidden = false
@@ -179,6 +183,7 @@ form.addEventListener('submit', async event => {
     return flashError('填写 Gemini API 密钥即可开始生成，也可以先使用示例视频。')
   }
 
+  readerError.hidden = true
   showingDemo = false
   sampleSource.hidden = true
   generationId = ''
@@ -189,9 +194,8 @@ form.addEventListener('submit', async event => {
   source(id, '原视频')
   status.textContent = '正在连接…'
   render()
-  if (window.matchMedia('(max-width: 820px)').matches) {
-    get('reader-label').scrollIntoView({ block: 'start' })
-  }
+  readerLabel.focus({ preventScroll: true })
+  readerLabel.scrollIntoView({ block: 'center' })
   try {
     const response = await post('/api/articles', apiKey, {
       url: video.value, requirements: requirements.value, captions: captions.value,
@@ -218,7 +222,8 @@ form.addEventListener('submit', async event => {
   } catch (error) {
     status.textContent = '生成中断'
     if (error instanceof Error && error.message.includes('手动提供字幕')) advanced.open = true
-    flashError(error instanceof Error ? error.message : '生成失败，请重试。')
+    readerError.hidden = false
+    readerErrorMessage.textContent = error instanceof Error ? error.message : '生成失败，请重试。'
   } finally {
     cancelAnimationFrame(frame)
     frame = 0
