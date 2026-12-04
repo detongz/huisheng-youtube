@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { captionText, extractPlayer } from '../src/captions.ts'
-import { streamArticle, summarize, validateSummary } from '../src/gemini.ts'
+import { readGeminiKey, streamArticle, summarize, validateSummary } from '../src/gemini.ts'
 import { parseArticle, QUESTIONS, youtubeId } from '../src/shared.ts'
+
+test('accepts AI Studio authorization and legacy key formats', () => {
+  const request = (key: string) => new Request('https://example.com', { headers: { 'X-Gemini-Key': key } })
+  const authorizationKey = 'AQ.example-for-test_only-123456789'
+  const legacyKey = 'AIzaExample-for-test_only-123456789'
+  assert.equal(readGeminiKey(request(authorizationKey)), authorizationKey)
+  assert.equal(readGeminiKey(request(legacyKey)), legacyKey)
+  assert.equal(readGeminiKey(request('')), '')
+  assert.throws(() => readGeminiKey(request('X-goog-api-key: ' + authorizationKey)), /密钥格式有误/)
+})
 
 test('accepts YouTube URL variants and rejects lookalike hosts', () => {
   assert.equal(youtubeId('https://www.youtube.com/watch?v=xRh2sVcNXQ8&t=1'), 'xRh2sVcNXQ8')

@@ -2,6 +2,14 @@ import type { Captions } from './captions.ts'
 import { AppError, readLines } from './http.ts'
 import { QUESTIONS, type Section, type Summary } from './shared.ts'
 
+export function readGeminiKey(request: Request) {
+  const key = request.headers.get('X-Gemini-Key')?.trim() ?? ''
+  if (key && (key.length < 20 || key.length > 200 || !/^(?:AQ\.)?[A-Za-z0-9_-]+$/.test(key))) {
+    throw new AppError(400, 'Gemini API 密钥格式有误。请从 Google AI Studio 复制密钥本身。')
+  }
+  return key
+}
+
 interface Result {
   error?: { message?: string }
   candidates?: { finishReason?: string; content?: { parts?: { text?: string; thought?: boolean }[] } }[]

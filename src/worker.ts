@@ -1,6 +1,6 @@
 import { CAPTION_LIMIT, loadCaptions } from './captions.ts'
 import { DEMO_ARTICLE, DEMO_NOTES, DEMO_TITLE } from './demo.ts'
-import { streamArticle } from './gemini.ts'
+import { readGeminiKey, streamArticle } from './gemini.ts'
 import { AppError, json, parseInput } from './http.ts'
 import { parseArticle, youtubeId, type ArticleEvent } from './shared.ts'
 import type { Env } from './store.ts'
@@ -13,19 +13,13 @@ function field(input: Record<string, unknown>, name: string, max: number, label:
   return value.trim()
 }
 
-function providedKey(request: Request) {
-  const key = request.headers.get('X-Gemini-Key')?.trim() ?? ''
-  if (key && !/^[A-Za-z0-9_-]{20,200}$/.test(key)) throw new AppError(400, 'Gemini API 密钥格式有误。')
-  return key
-}
-
 async function articleResponse(request: Request, env: Env) {
   const input = await parseInput(request)
   const id = youtubeId(field(input, 'url', 2048, '视频链接'))
   if (!id) throw new AppError(400, '请输入有效的 YouTube 视频链接。')
   const requirements = field(input, 'requirements', 1500, '生成要求')
   const pasted = field(input, 'captions', CAPTION_LIMIT, '字幕')
-  const key = providedKey(request) || env.GEMINI_API_KEY
+  const key = readGeminiKey(request) || env.GEMINI_API_KEY
   if (!key) throw new AppError(400, '请填写 Gemini API 密钥，或者先查看示例文章。')
 
   const abort = new AbortController()
@@ -92,7 +86,7 @@ export default {
       }
       const summary = /^\/api\/articles\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})\/sections\/(section-[1-9]\d{0,2})\/summary$/.exec(pathname)
       if (summary) {
-        const result = await env.GENERATIONS.getByName(summary[1]).summary(summary[2], providedKey(request))
+        const result = await env.GENERATIONS.getByName(summary[1]).summary(summary[2], readGeminiKey(request))
         return 'summary' in result ? json(result.summary) : json({ error: result.message }, result.status)
       }
       return json({ error: '未找到此接口。' }, 404)
